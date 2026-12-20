@@ -248,6 +248,16 @@ target 'PocketPal' do
       end
     end
 
+    # Raise outdated pod deployment targets to the app minimum.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || (current.match?(/\A\d+(?:\.\d+)*\z/) && Gem::Version.new(current) < Gem::Version.new(ios_version))
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = ios_version
+        end
+      end
+    end
+
     resolve_ggml_headers_by_search_path(installer)
     exclude_x86_64_simulator(installer.pods_project)
     installer.aggregate_targets.map(&:user_project).uniq(&:path).each do |user_project|
