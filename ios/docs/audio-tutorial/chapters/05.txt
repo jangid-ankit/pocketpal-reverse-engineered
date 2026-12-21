@@ -1,0 +1,15 @@
+Chapter five. Bring a GGUF file into the sandbox.
+
+Open source, screens, Models Screen, Models Screen dot T S X. Search for handle add local model.
+
+This function opens a document picker. After a file is selected, it chooses a permanent destination in Documents, models, local. Follow the code until you find copy file, followed by add local model.
+
+The copy is important. PocketPal places the imported file inside its own application sandbox. It does not simply depend on a temporary picker location.
+
+Look briefly at the duplicate-name handling. The user can replace an existing file, keep another copy, or cancel. These are file-management decisions. They happen before native model initialization.
+
+A GGUF file contains tensors and metadata. A language-model GGUF usually includes tokenizer information and may include a chat template. Quantized weights use lower-precision representations to reduce storage and often memory requirements.
+
+A filename ending in GGUF is not enough to guarantee that it will run. The installed runtime must support the architecture, the file must be complete, and the phone must have enough working memory.
+
+Pause here. Locate the copy and registration calls. Ask yourself: has this code loaded the model into an inference context yet? The answer is no.

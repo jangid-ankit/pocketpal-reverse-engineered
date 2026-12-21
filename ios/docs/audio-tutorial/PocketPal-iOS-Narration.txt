@@ -1,0 +1,307 @@
+PocketPal on iPhone. A guided repository walkthrough.
+
+Chapter one. Get oriented.
+
+Welcome. In this tutorial, we will follow a model file into PocketPal, follow a message into the model, and follow the answer back onto the screen. Then we will connect that runtime path to the iOS build and development workflow.
+
+Open the whole PocketPal repository in a code editor. Keep Xcode available for native files and build settings. Xcode's project navigator does not show every TypeScript file, so the repository editor is useful alongside it.
+
+Start at the repository root: the folder containing package dot JSON, App dot T S X, source, and iOS. When I say source, I mean the folder spelled S R C. When I speak a function name as separate words, use the exact search term in the companion navigation sheet. You do not need line numbers.
+
+This narration follows the checkout inspected on December twenty-first, twenty twenty-six. Some native files now live in an App Intents subfolder. The navigation sheet uses their current filesystem paths.
+
+Whenever I say pause, pause your audio player yourself. Plain text does not tell a text-to-speech model how long to wait.
+
+Keep three things separate throughout the walkthrough. The application contains executable code. A model file contains learned weights and metadata. A live model context contains working state used during inference. Installing the application, downloading a model, and loading that model are three separate actions.
+
+Pause here. Locate the repository root, then resume.
+
+Chapter two. Identify the technology stack.
+
+Open package dot JSON at the repository root. Find dependencies.
+
+Look for React, React Native, and llama dot R N. React describes the interface. React Native connects that interface to native platform components. Llama dot R N exposes native language-model operations to JavaScript.
+
+Now find MobX and Watermelon D B. MobX manages observable application state. Watermelon D B provides the database layer for structured records such as conversations and messages. They have different jobs: the state currently displayed on screen and the records retained on disk are related, but not identical.
+
+Find the scripts section. Notice lint, typecheck, test, and start. These are development entry points. Start launches Metro, the JavaScript development server. It does not launch a language-model server.
+
+Also notice postinstall. It runs a repository script that applies dependency patches. This matters because the installed native dependency includes fixes maintained by this repository. Reinstalling an unpatched package can change behavior even if your application code stays the same.
+
+Hermes is the JavaScript engine used by the app. It runs application logic. The model's numerical work belongs to native inference code, which we will reach later.
+
+Pause here. Identify which dependency exposes model inference, and which one stores conversations. Then continue.
+
+Chapter three. Start where iOS starts.
+
+Open iOS, PocketPal, App Delegate dot Swift. Search for did finish launching with options.
+
+The app configures Metal behavior, initializes Firebase-related services, and creates a React Native factory. The presence of Firebase does not mean local generation sends its prompt to Firebase. We will trace the actual generation call separately.
+
+In the same file, find Scene Delegate. Its scene connection method creates the window and asks the factory to start the React Native module named PocketPal. This connects the native iOS window to the JavaScript application.
+
+Now find bundle U R L near the bottom. There are two branches. Debug asks the React Native bundle provider for the index entry point. Release looks inside the installed application for main dot J S bundle.
+
+That branch explains the standalone build. Release can start its JavaScript without contacting your Mac. It still needs a local model file before it can generate a model response.
+
+This file is the native launch entry point. It is not the normal chat inference implementation.
+
+Pause here. Find the Debug and Release bundle branches and explain to yourself where each gets its code.
+
+Chapter four. Enter the React application.
+
+Return to the repository root and open index dot J S. Find register component.
+
+This small file registers the application's root component. It imports App, so open App dot T S X next.
+
+Find Navigation Container and Drawer dot Navigator. These connect the app's screens. Find Switch Point too. It chooses between onboarding and the main application after the relevant state is available.
+
+You will also see providers for themes, keyboard handling, safe areas, and other interface concerns. Treat these as the surrounding application infrastructure. You do not need to understand every provider to follow model inference.
+
+Notice that App is wrapped with observer. This connects rendering to observable state. When a store changes relevant data, the interface can update.
+
+The useful distinction is now visible. App arranges the application. Screens expose actions. Stores and services coordinate those actions. Native inference is another layer beneath them.
+
+Pause here. Locate the Models screen and Chat screen in the navigation setup. Our next step begins with Models.
+
+Chapter five. Bring a GGUF file into the sandbox.
+
+Open source, screens, Models Screen, Models Screen dot T S X. Search for handle add local model.
+
+This function opens a document picker. After a file is selected, it chooses a permanent destination in Documents, models, local. Follow the code until you find copy file, followed by add local model.
+
+The copy is important. PocketPal places the imported file inside its own application sandbox. It does not simply depend on a temporary picker location.
+
+Look briefly at the duplicate-name handling. The user can replace an existing file, keep another copy, or cancel. These are file-management decisions. They happen before native model initialization.
+
+A GGUF file contains tensors and metadata. A language-model GGUF usually includes tokenizer information and may include a chat template. Quantized weights use lower-precision representations to reduce storage and often memory requirements.
+
+A filename ending in GGUF is not enough to guarantee that it will run. The installed runtime must support the architecture, the file must be complete, and the phone must have enough working memory.
+
+Pause here. Locate the copy and registration calls. Ask yourself: has this code loaded the model into an inference context yet? The answer is no.
+
+Chapter six. Separate model records from model files.
+
+Open source, store, Model Store dot T S. This is a large file. We will visit specific functions rather than read it from top to bottom.
+
+First, search for add local model. This is the entry point called after the import. It adds the local model to the app's model-management state.
+
+Next, find get model full path. It resolves where the model file is located. Local imports and downloaded models can have different path rules. The path must eventually point to bytes that native code can read.
+
+Now find make persistable. Notice the selected properties saved through AsyncStorage: model records, context settings, and information used to restore the user's model selection. A live native context is not one of those saved objects.
+
+For the download path, open source, services, downloads, Download Manager dot T S. Search for download file. The request connects a source URL to a destination path and reports progress through callbacks.
+
+A download needs a network connection. Later generation from the completed local file does not inherently need that connection.
+
+Pause here. Distinguish the model record, its file path, and the model file itself. All three must agree, but they are not interchangeable.
+
+Chapter seven. Load the native context.
+
+Return to Model Store and search for init context.
+
+The method marks a loading request and performs checks before touching the active context. It resolves optional multimodal and draft-model requirements, and asks for confirmation when its memory or capability checks indicate a concern.
+
+Find context operation mutex. Think of it as a queue for context-changing operations. Loading one model while another is being released would be unsafe. This queue keeps those operations in order.
+
+Also notice pending model I D. A newer selection can supersede an older load request. That prevents an outdated request from winning after the user has already selected another model.
+
+Now search for proceed with initialization. Locate get effective context init params, followed by init llama.
+
+The init llama call receives the model path and effective settings. This is the important handoff from application orchestration to the native inference library.
+
+After loading succeeds, the code configures model capabilities and wraps the resulting context in Local Completion Engine. The store retains the active context and engine for later requests.
+
+Pause here. Put your cursor on init llama. Everything before it prepares the load; the returned context is what later completion calls use.
+
+Chapter eight. Understand memory and GPU settings.
+
+Stay in Model Store and open get effective context init params.
+
+Find n underscore ctx. This is the active context's token capacity. It is not the number of saved conversations. More context generally requires more attention-cache memory.
+
+The key-value cache, often called the K V cache, retains attention state from processed tokens. It helps the model avoid repeating work during generation. It is different from your stored chat history.
+
+Find n underscore GPU underscore layers. It requests how many layers to offload to the GPU. Zero selects CPU-only execution. A large value requests all available layers, subject to runtime and device support.
+
+Find use underscore mmap. Memory mapping makes the model file available through virtual memory. It does not remove physical-memory costs. The file size alone cannot tell you whether the full inference workload will fit.
+
+For baseline values, open source, utils, context Init Params Versions dot T S, and find create default context init params. User settings and later adjustments can change the effective values.
+
+Now open iOS, PocketPal, Llama Metal Gate dot Swift. The gate disables this Metal path below iOS eighteen or without Apple six GPU-family support. App Delegate applies that decision.
+
+Pause here. Explain why a model that fits in storage might still fail to load. Include weights, K V cache, working buffers, and the app's own memory.
+
+Chapter nine. Follow the Send action.
+
+Open source, screens, Chat Screen, Chat Screen dot T S X.
+
+Find use chat session. It returns handle send press and handle stop press. Farther down, these handlers are passed into the chat view. This is the connection between a user action and the chat workflow.
+
+Follow the hook into source, hooks, use Chat Session dot T S.
+
+Start at handle send press. Before sending, it acquires a generation lease. We will examine that next.
+
+Then find send under lease. It captures the current conversation messages, saves the new user message, and resolves system messages from the selected Pal or model.
+
+A Pal is a reusable assistant configuration. It can contribute a system prompt, model choice, settings, and available talents. Selecting a Pal does not itself retrain the model.
+
+Find prepare completion. It converts application messages into the request format and combines history, system messages, the new input, and completion settings. It also handles cases such as image inputs and whether prior reasoning should be included.
+
+Pause here. Identify where the user message becomes a model request. This is a good starting point when debugging missing history or an unexpected system prompt.
+
+Chapter ten. Understand ownership and Stop.
+
+Open source, store, generation Lease dot T S. Find Generation Slot.
+
+The slot holds at most one generation lease. A lease captures the engine for its run and exposes an abort signal. Waiting callers are coordinated so that they do not all use the active engine at once.
+
+This solves a real application problem. A user can press Stop, switch models, change conversations, or begin another request while native work is still finishing. The visible interface and the native task do not necessarily stop at the same instant.
+
+Return to handle send press in the chat hook. Look at the finally block. The lease ends after the run's cleanup. That releases ownership even when the operation fails.
+
+In Model Store, find release context internal. It aborts the active generation and waits for its lease to end before releasing the engine.
+
+Do not confuse this with the context-operation queue from the loading chapter. One mechanism coordinates model loading and release. The other coordinates generation ownership. They cooperate to keep the native context alive for the work that still needs it.
+
+Pause here. Trace where a lease is acquired and where it ends. Keep those two locations in mind before changing Stop behavior.
+
+Chapter eleven. Follow the runner and choose the engine.
+
+Open source, services, agent, Agent Runner dot T S. Search for run agent.
+
+The runner calls the engine's completion method and converts streaming callbacks into events consumed by the chat hook. It also connects cancellation to the engine's stop-completion operation.
+
+For ordinary text chat, imagine one completion step. If tools are enabled and the model requests an allowed tool, the runner can execute it, add its result, and start a follow-up generation. This is why an assistant turn can contain several steps.
+
+Now open source, API, completion Engines dot T S. Locate Local Completion Engine.
+
+Its completion method delegates to the context's completion method. That context came from init llama in Model Store. No HTTP request is required for this local delegation.
+
+Compare it with Open A I Completion Engine in the same file. That implementation sends a request to a configured remote endpoint. The shared interface lets the surrounding chat workflow work with either implementation.
+
+This is the key privacy and connectivity distinction: inspect which engine is selected. A local model and a remote endpoint are different execution paths. Optional network tools can also make requests during an otherwise local chat.
+
+Pause here. Follow the local completion call one step into the context.
+
+Chapter twelve. Cross the JavaScript-to-native boundary.
+
+Open node modules, llama dot R N, source, index dot T S. The navigation sheet gives the exact path.
+
+This is installed dependency code. Read it to understand behavior; do not use an untracked edit here as a permanent application fix. The repository's patch workflow preserves dependency changes across installation.
+
+Find init llama. It installs the J S I bindings and calls the native context initializer. J S I means JavaScript Interface: it allows JavaScript to call functions exposed by native C++ code.
+
+Now find the context's completion method. Notice get formatted chat. The chat template converts role-labelled messages into the prompt structure expected by the model. Different models can expect different delimiters and stop markers.
+
+Farther down, find llama completion. That is the native binding called with the context identifier, prepared parameters, and streaming callback.
+
+The callback is the return route for partial output. Native model work does not need to wait until the whole answer is finished before the interface receives text.
+
+Pause here. Locate both boundaries: native context creation and native completion. These are the two essential operations exposed by llama dot R N.
+
+Chapter thirteen. See where inference actually runs.
+
+Within node modules, llama dot R N, open C P P, J S I, R N Llama J S I dot C P P.
+
+Search for llama completion. Observe how the binding obtains the native context, prepares request parameters, and creates a native promise task. Search for invoke async to see how callback work is sent back toward the JavaScript runtime.
+
+You do not need to understand every helper. The important boundary is that native inference work and JavaScript interface updates are coordinated across runtimes.
+
+Now open the nearby C P P file named R N completion dot C P P. Search for llama underscore decode. Then find common sampler sample.
+
+Decode evaluates model tokens. The sampler chooses a next token from the model's output distribution according to the request settings. Token-to-piece conversion turns a token into a text fragment that can be emitted.
+
+At a high level, the runtime evaluates the prompt, samples a next token, emits output, and continues. It stops for conditions such as an end token, a stop sequence, an output limit, or cancellation. Optimized paths can process work differently, but this is the basic loop to understand first.
+
+The underlying llama.cpp and ggml implementation supplies model operations and supported backends, including Metal. Hermes is not performing these tensor calculations.
+
+Pause here. Point to one evaluation call and one sampling call. You have reached the computational core.
+
+Chapter fourteen. Follow the answer back to storage.
+
+Return to use Chat Session and find the loop that awaits events from run agent.
+
+The hook receives generation events and updates the active assistant turn. This connects native output to the observable state that the chat interface displays.
+
+Now open source, store, Chat Session Store dot T S. Find update active step streaming, then apply streaming update.
+
+Updates are coalesced rather than treating every arriving token as an independent screen-and-database operation. Look at the implementation, not only the comments: the applied updates also call the chat session repository to persist changes.
+
+Find finalize active step. It records the completed step's state. Finalization matters, but it is not the only place where persistence occurs.
+
+Open source, repositories, Chat Session Repository dot T S. Find update message. The repository separates database operations from screen-level behavior.
+
+Finally, open source, database, index dot T S. Notice the SQLite adapter, schema, migrations, and database name. This is the Watermelon D B setup behind the on-device database.
+
+Pause here. Recite the return path: native callback, runner event, chat hook, session store, repository, database. Observable state also drives what the user sees while this happens.
+
+Chapter fifteen. Understand backgrounding and reloading.
+
+Return to Model Store and find handle app state change.
+
+When the app enters the background and automatic release is enabled, the local context can be released. Returning to the foreground calls the logic that checks whether an automatically released model should be loaded again.
+
+The transition to inactive alone is handled separately. Brief interruptions and full backgrounding are not treated as the same event.
+
+Releasing a context frees native working resources. It does not mean deleting the GGUF file or erasing the conversation database. Reloading reconstructs runtime state from the model and relevant application settings.
+
+Also notice the remote-model checks. Remote mode does not own the same local context, so its lifecycle differs.
+
+This distinction is useful when debugging a model that works before switching apps but fails afterward. Start with state transitions, release behavior, and the reload path. Do not immediately assume that the downloaded file has vanished.
+
+Pause here. Find check and reload auto released model. Identify which state records that the release was automatic.
+
+Chapter sixteen. Place the optional features correctly.
+
+Now take a short detour through the native Shortcuts path.
+
+Open iOS, PocketPal, App Intents, Ask Pal Intent dot Swift. Find perform. It validates the request and uses Llama Inference Engine.
+
+Open Llama Inference Engine dot Swift in the same folder. Find load model. Its configuration requests zero GPU layers. This is a separate CPU-only path, not the normal main-chat route we just followed.
+
+Next, open Llama Context Wrapper dot M M. Find save session and load session. In this snapshot, those methods are stubs. Their presence and surrounding cache comments do not establish that session caching works.
+
+For vision, return to Model Store and search for init multimodal. A compatible projector can be initialized after the main context. A text model does not automatically gain image understanding because the interface accepts an image.
+
+For voice, the source store folder contains A S R Store, T T S Store, and Voice Mode Store. They coordinate speech-related features and additional resources. They are useful later, but are not required to understand ordinary text inference.
+
+Pause here. Keep the two inference entrances separate: the main React Native chat path and the native App Intents path. Our earlier device launch did not verify Shortcuts behavior.
+
+Chapter seventeen. Connect the code to the iOS build.
+
+Open iOS, Podfile.
+
+Find the setting named R N llama build from source. Then find Build llama dot R N Metal kernels. This checkout compiles native inference code from source and has build steps that package Metal libraries with the application.
+
+Open scripts, build iOS metallib dot S H to see the helper behind those GPU resources. Read it; there is no need to execute it manually for this walkthrough.
+
+On a fresh checkout, the setup order is JavaScript dependencies, Ruby tools, CocoaPods, then the Xcode workspace. Package dot JSON and the Gemfile specify the tool versions. Keep the lockfiles and local configuration. In particular, the Xcode environment file must point to the intended Node executable. Open the workspace, rather than only the project, so the Pods are included. These setup actions are not required during this read-along on your already working installation.
+
+Now return to Xcode and inspect the PocketPal Standalone scheme. In its Run action, the configuration is Release. The original PocketPal scheme still supports the existing Debug workflow.
+
+Two pipelines meet here. Metro bundles JavaScript, and Hermes compiles the Release bundle to bytecode. Xcode compiles and links native code, and the Metal build steps supply GPU libraries. Signing packages the result for the device.
+
+Remember the earlier failure. The large phonemize dictionary failed under the Hermes Debug optimization setting, minus O g. The same bundle compiled under Release's minus O. The standalone scheme uses that working Release path without disabling Hermes.
+
+Open iOS, Build Notes dot M D for the exact reproduction commands and evidence. The app's embedded JavaScript and a downloaded GGUF remain separate assets. Bundling the first does not bundle the second.
+
+Pause here. Explain why Release can launch without Metro, and why it still needs a model before local chat works.
+
+Chapter eighteen. Use the repository confidently.
+
+For your first learning exercise, do not change code. Trace one concern end to end.
+
+If you want to change what the user sees, start in the screen or component. If you want to change prompt assembly, start in use Chat Session. If you want to change model initialization, start in Model Store. If a native completion fails, follow Local Completion Engine into llama dot R N and inspect native logs.
+
+For a JavaScript-only change, Debug with reachable Metro offers a fast feedback loop. Native changes require rebuilding. If you use the standalone Release scheme, JavaScript changes also need a new bundle and installation to reach the phone.
+
+Read the repository's agent instructions before preparing a pull request. Preserve existing work, keep one logical change, and run yarn lint, yarn typecheck, and yarn test from the repository root. For locale changes, edit only the English locale file. Follow the E two E readme for device-test workflows.
+
+For a manual acceptance test, install Release, import a supported model, load it, send a prompt, and test Stop. Then test backgrounding and reloading. Finally, force-close and reopen with Airplane Mode enabled and Wi-Fi off, and confirm a generated response. These are steps to perform, not claims that we have already completed them.
+
+Our earlier session verified a Release build, installation, launch, embedded bytecode and Metal libraries, and database startup. It did not establish offline generation or actual GPU inference.
+
+You now have a route through the code. The UI collects intent. Stores and services manage state and ownership. Llama dot R N connects to native inference. Llama.cpp evaluates the local model. Streaming events return to the interface and database. The iOS build packages the code needed to make that route available on your phone.
+
+Pause here and follow that route once more without the narration. That is the end of the walkthrough.

@@ -1,0 +1,17 @@
+Chapter eighteen. Use the repository confidently.
+
+For your first learning exercise, do not change code. Trace one concern end to end.
+
+If you want to change what the user sees, start in the screen or component. If you want to change prompt assembly, start in use Chat Session. If you want to change model initialization, start in Model Store. If a native completion fails, follow Local Completion Engine into llama dot R N and inspect native logs.
+
+For a JavaScript-only change, Debug with reachable Metro offers a fast feedback loop. Native changes require rebuilding. If you use the standalone Release scheme, JavaScript changes also need a new bundle and installation to reach the phone.
+
+Read the repository's agent instructions before preparing a pull request. Preserve existing work, keep one logical change, and run yarn lint, yarn typecheck, and yarn test from the repository root. For locale changes, edit only the English locale file. Follow the E two E readme for device-test workflows.
+
+For a manual acceptance test, install Release, import a supported model, load it, send a prompt, and test Stop. Then test backgrounding and reloading. Finally, force-close and reopen with Airplane Mode enabled and Wi-Fi off, and confirm a generated response. These are steps to perform, not claims that we have already completed them.
+
+Our earlier session verified a Release build, installation, launch, embedded bytecode and Metal libraries, and database startup. It did not establish offline generation or actual GPU inference.
+
+You now have a route through the code. The UI collects intent. Stores and services manage state and ownership. Llama dot R N connects to native inference. Llama.cpp evaluates the local model. Streaming events return to the interface and database. The iOS build packages the code needed to make that route available on your phone.
+
+Pause here and follow that route once more without the narration. That is the end of the walkthrough.

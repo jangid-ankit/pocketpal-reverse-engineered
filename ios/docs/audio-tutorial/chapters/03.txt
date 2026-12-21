@@ -1,0 +1,15 @@
+Chapter three. Start where iOS starts.
+
+Open iOS, PocketPal, App Delegate dot Swift. Search for did finish launching with options.
+
+The app configures Metal behavior, initializes Firebase-related services, and creates a React Native factory. The presence of Firebase does not mean local generation sends its prompt to Firebase. We will trace the actual generation call separately.
+
+In the same file, find Scene Delegate. Its scene connection method creates the window and asks the factory to start the React Native module named PocketPal. This connects the native iOS window to the JavaScript application.
+
+Now find bundle U R L near the bottom. There are two branches. Debug asks the React Native bundle provider for the index entry point. Release looks inside the installed application for main dot J S bundle.
+
+That branch explains the standalone build. Release can start its JavaScript without contacting your Mac. It still needs a local model file before it can generate a model response.
+
+This file is the native launch entry point. It is not the normal chat inference implementation.
+
+Pause here. Find the Debug and Release bundle branches and explain to yourself where each gets its code.

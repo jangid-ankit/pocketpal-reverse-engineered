@@ -1,0 +1,17 @@
+Chapter eight. Understand memory and GPU settings.
+
+Stay in Model Store and open get effective context init params.
+
+Find n underscore ctx. This is the active context's token capacity. It is not the number of saved conversations. More context generally requires more attention-cache memory.
+
+The key-value cache, often called the K V cache, retains attention state from processed tokens. It helps the model avoid repeating work during generation. It is different from your stored chat history.
+
+Find n underscore GPU underscore layers. It requests how many layers to offload to the GPU. Zero selects CPU-only execution. A large value requests all available layers, subject to runtime and device support.
+
+Find use underscore mmap. Memory mapping makes the model file available through virtual memory. It does not remove physical-memory costs. The file size alone cannot tell you whether the full inference workload will fit.
+
+For baseline values, open source, utils, context Init Params Versions dot T S, and find create default context init params. User settings and later adjustments can change the effective values.
+
+Now open iOS, PocketPal, Llama Metal Gate dot Swift. The gate disables this Metal path below iOS eighteen or without Apple six GPU-family support. App Delegate applies that decision.
+
+Pause here. Explain why a model that fits in storage might still fail to load. Include weights, K V cache, working buffers, and the app's own memory.

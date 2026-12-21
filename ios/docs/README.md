@@ -14,6 +14,14 @@ inspected on 2026-12-20. Its evidence section distinguishes code inspection from
 the physical-device checks actually completed. It does not claim offline
 inference or GPU execution was tested.
 
+## Audio walkthrough
+
+Use the [TTS narration](audio-tutorial/PocketPal-iOS-Narration.txt) for a sequential
+read-along through the actual files. The [listening and navigation sheet](audio-tutorial/README.md)
+provides exact paths, search terms, approximate timings and eighteen chapter-sized
+text inputs. This newer walkthrough uses checkout `7c32e27c` and the current
+`AppIntents/` filesystem paths.
+
 ## Regenerate
 
 From `ios/`, use Python 3.9+ in an isolated environment:

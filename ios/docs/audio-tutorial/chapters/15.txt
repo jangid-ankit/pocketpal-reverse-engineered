@@ -1,0 +1,15 @@
+Chapter fifteen. Understand backgrounding and reloading.
+
+Return to Model Store and find handle app state change.
+
+When the app enters the background and automatic release is enabled, the local context can be released. Returning to the foreground calls the logic that checks whether an automatically released model should be loaded again.
+
+The transition to inactive alone is handled separately. Brief interruptions and full backgrounding are not treated as the same event.
+
+Releasing a context frees native working resources. It does not mean deleting the GGUF file or erasing the conversation database. Reloading reconstructs runtime state from the model and relevant application settings.
+
+Also notice the remote-model checks. Remote mode does not own the same local context, so its lifecycle differs.
+
+This distinction is useful when debugging a model that works before switching apps but fails afterward. Start with state transitions, release behavior, and the reload path. Do not immediately assume that the downloaded file has vanished.
+
+Pause here. Find check and reload auto released model. Identify which state records that the release was automatic.

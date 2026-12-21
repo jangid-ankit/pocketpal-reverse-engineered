@@ -1,0 +1,15 @@
+Chapter ten. Understand ownership and Stop.
+
+Open source, store, generation Lease dot T S. Find Generation Slot.
+
+The slot holds at most one generation lease. A lease captures the engine for its run and exposes an abort signal. Waiting callers are coordinated so that they do not all use the active engine at once.
+
+This solves a real application problem. A user can press Stop, switch models, change conversations, or begin another request while native work is still finishing. The visible interface and the native task do not necessarily stop at the same instant.
+
+Return to handle send press in the chat hook. Look at the finally block. The lease ends after the run's cleanup. That releases ownership even when the operation fails.
+
+In Model Store, find release context internal. It aborts the active generation and waits for its lease to end before releasing the engine.
+
+Do not confuse this with the context-operation queue from the loading chapter. One mechanism coordinates model loading and release. The other coordinates generation ownership. They cooperate to keep the native context alive for the work that still needs it.
+
+Pause here. Trace where a lease is acquired and where it ends. Keep those two locations in mind before changing Stop behavior.

@@ -1,0 +1,17 @@
+Chapter seven. Load the native context.
+
+Return to Model Store and search for init context.
+
+The method marks a loading request and performs checks before touching the active context. It resolves optional multimodal and draft-model requirements, and asks for confirmation when its memory or capability checks indicate a concern.
+
+Find context operation mutex. Think of it as a queue for context-changing operations. Loading one model while another is being released would be unsafe. This queue keeps those operations in order.
+
+Also notice pending model I D. A newer selection can supersede an older load request. That prevents an outdated request from winning after the user has already selected another model.
+
+Now search for proceed with initialization. Locate get effective context init params, followed by init llama.
+
+The init llama call receives the model path and effective settings. This is the important handoff from application orchestration to the native inference library.
+
+After loading succeeds, the code configures model capabilities and wraps the resulting context in Local Completion Engine. The store retains the active context and engine for later requests.
+
+Pause here. Put your cursor on init llama. Everything before it prepares the load; the returned context is what later completion calls use.

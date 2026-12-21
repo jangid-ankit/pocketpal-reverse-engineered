@@ -1,0 +1,15 @@
+Chapter two. Identify the technology stack.
+
+Open package dot JSON at the repository root. Find dependencies.
+
+Look for React, React Native, and llama dot R N. React describes the interface. React Native connects that interface to native platform components. Llama dot R N exposes native language-model operations to JavaScript.
+
+Now find MobX and Watermelon D B. MobX manages observable application state. Watermelon D B provides the database layer for structured records such as conversations and messages. They have different jobs: the state currently displayed on screen and the records retained on disk are related, but not identical.
+
+Find the scripts section. Notice lint, typecheck, test, and start. These are development entry points. Start launches Metro, the JavaScript development server. It does not launch a language-model server.
+
+Also notice postinstall. It runs a repository script that applies dependency patches. This matters because the installed native dependency includes fixes maintained by this repository. Reinstalling an unpatched package can change behavior even if your application code stays the same.
+
+Hermes is the JavaScript engine used by the app. It runs application logic. The model's numerical work belongs to native inference code, which we will reach later.
+
+Pause here. Identify which dependency exposes model inference, and which one stores conversations. Then continue.

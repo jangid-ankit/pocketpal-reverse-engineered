@@ -1,0 +1,17 @@
+PocketPal on iPhone. A guided repository walkthrough.
+
+Chapter one. Get oriented.
+
+Welcome. In this tutorial, we will follow a model file into PocketPal, follow a message into the model, and follow the answer back onto the screen. Then we will connect that runtime path to the iOS build and development workflow.
+
+Open the whole PocketPal repository in a code editor. Keep Xcode available for native files and build settings. Xcode's project navigator does not show every TypeScript file, so the repository editor is useful alongside it.
+
+Start at the repository root: the folder containing package dot JSON, App dot T S X, source, and iOS. When I say source, I mean the folder spelled S R C. When I speak a function name as separate words, use the exact search term in the companion navigation sheet. You do not need line numbers.
+
+This narration follows the checkout inspected on December twenty-first, twenty twenty-six. Some native files now live in an App Intents subfolder. The navigation sheet uses their current filesystem paths.
+
+Whenever I say pause, pause your audio player yourself. Plain text does not tell a text-to-speech model how long to wait.
+
+Keep three things separate throughout the walkthrough. The application contains executable code. A model file contains learned weights and metadata. A live model context contains working state used during inference. Installing the application, downloading a model, and loading that model are three separate actions.
+
+Pause here. Locate the repository root, then resume.

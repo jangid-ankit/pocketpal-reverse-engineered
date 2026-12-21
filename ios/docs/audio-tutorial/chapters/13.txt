@@ -1,0 +1,17 @@
+Chapter thirteen. See where inference actually runs.
+
+Within node modules, llama dot R N, open C P P, J S I, R N Llama J S I dot C P P.
+
+Search for llama completion. Observe how the binding obtains the native context, prepares request parameters, and creates a native promise task. Search for invoke async to see how callback work is sent back toward the JavaScript runtime.
+
+You do not need to understand every helper. The important boundary is that native inference work and JavaScript interface updates are coordinated across runtimes.
+
+Now open the nearby C P P file named R N completion dot C P P. Search for llama underscore decode. Then find common sampler sample.
+
+Decode evaluates model tokens. The sampler chooses a next token from the model's output distribution according to the request settings. Token-to-piece conversion turns a token into a text fragment that can be emitted.
+
+At a high level, the runtime evaluates the prompt, samples a next token, emits output, and continues. It stops for conditions such as an end token, a stop sequence, an output limit, or cancellation. Optimized paths can process work differently, but this is the basic loop to understand first.
+
+The underlying llama.cpp and ggml implementation supplies model operations and supported backends, including Metal. Hermes is not performing these tensor calculations.
+
+Pause here. Point to one evaluation call and one sampling call. You have reached the computational core.

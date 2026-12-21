@@ -1,0 +1,15 @@
+Chapter twelve. Cross the JavaScript-to-native boundary.
+
+Open node modules, llama dot R N, source, index dot T S. The navigation sheet gives the exact path.
+
+This is installed dependency code. Read it to understand behavior; do not use an untracked edit here as a permanent application fix. The repository's patch workflow preserves dependency changes across installation.
+
+Find init llama. It installs the J S I bindings and calls the native context initializer. J S I means JavaScript Interface: it allows JavaScript to call functions exposed by native C++ code.
+
+Now find the context's completion method. Notice get formatted chat. The chat template converts role-labelled messages into the prompt structure expected by the model. Different models can expect different delimiters and stop markers.
+
+Farther down, find llama completion. That is the native binding called with the context identifier, prepared parameters, and streaming callback.
+
+The callback is the return route for partial output. Native model work does not need to wait until the whole answer is finished before the interface receives text.
+
+Pause here. Locate both boundaries: native context creation and native completion. These are the two essential operations exposed by llama dot R N.

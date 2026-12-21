@@ -1,0 +1,17 @@
+Chapter eleven. Follow the runner and choose the engine.
+
+Open source, services, agent, Agent Runner dot T S. Search for run agent.
+
+The runner calls the engine's completion method and converts streaming callbacks into events consumed by the chat hook. It also connects cancellation to the engine's stop-completion operation.
+
+For ordinary text chat, imagine one completion step. If tools are enabled and the model requests an allowed tool, the runner can execute it, add its result, and start a follow-up generation. This is why an assistant turn can contain several steps.
+
+Now open source, API, completion Engines dot T S. Locate Local Completion Engine.
+
+Its completion method delegates to the context's completion method. That context came from init llama in Model Store. No HTTP request is required for this local delegation.
+
+Compare it with Open A I Completion Engine in the same file. That implementation sends a request to a configured remote endpoint. The shared interface lets the surrounding chat workflow work with either implementation.
+
+This is the key privacy and connectivity distinction: inspect which engine is selected. A local model and a remote endpoint are different execution paths. Optional network tools can also make requests during an otherwise local chat.
+
+Pause here. Follow the local completion call one step into the context.

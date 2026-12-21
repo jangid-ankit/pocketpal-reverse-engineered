@@ -1,0 +1,17 @@
+Chapter fourteen. Follow the answer back to storage.
+
+Return to use Chat Session and find the loop that awaits events from run agent.
+
+The hook receives generation events and updates the active assistant turn. This connects native output to the observable state that the chat interface displays.
+
+Now open source, store, Chat Session Store dot T S. Find update active step streaming, then apply streaming update.
+
+Updates are coalesced rather than treating every arriving token as an independent screen-and-database operation. Look at the implementation, not only the comments: the applied updates also call the chat session repository to persist changes.
+
+Find finalize active step. It records the completed step's state. Finalization matters, but it is not the only place where persistence occurs.
+
+Open source, repositories, Chat Session Repository dot T S. Find update message. The repository separates database operations from screen-level behavior.
+
+Finally, open source, database, index dot T S. Notice the SQLite adapter, schema, migrations, and database name. This is the Watermelon D B setup behind the on-device database.
+
+Pause here. Recite the return path: native callback, runner event, chat hook, session store, repository, database. Observable state also drives what the user sees while this happens.

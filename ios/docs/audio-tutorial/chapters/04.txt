@@ -1,0 +1,15 @@
+Chapter four. Enter the React application.
+
+Return to the repository root and open index dot J S. Find register component.
+
+This small file registers the application's root component. It imports App, so open App dot T S X next.
+
+Find Navigation Container and Drawer dot Navigator. These connect the app's screens. Find Switch Point too. It chooses between onboarding and the main application after the relevant state is available.
+
+You will also see providers for themes, keyboard handling, safe areas, and other interface concerns. Treat these as the surrounding application infrastructure. You do not need to understand every provider to follow model inference.
+
+Notice that App is wrapped with observer. This connects rendering to observable state. When a store changes relevant data, the interface can update.
+
+The useful distinction is now visible. App arranges the application. Screens expose actions. Stores and services coordinate those actions. Native inference is another layer beneath them.
+
+Pause here. Locate the Models screen and Chat screen in the navigation setup. Our next step begins with Models.

@@ -1,0 +1,15 @@
+Chapter sixteen. Place the optional features correctly.
+
+Now take a short detour through the native Shortcuts path.
+
+Open iOS, PocketPal, App Intents, Ask Pal Intent dot Swift. Find perform. It validates the request and uses Llama Inference Engine.
+
+Open Llama Inference Engine dot Swift in the same folder. Find load model. Its configuration requests zero GPU layers. This is a separate CPU-only path, not the normal main-chat route we just followed.
+
+Next, open Llama Context Wrapper dot M M. Find save session and load session. In this snapshot, those methods are stubs. Their presence and surrounding cache comments do not establish that session caching works.
+
+For vision, return to Model Store and search for init multimodal. A compatible projector can be initialized after the main context. A text model does not automatically gain image understanding because the interface accepts an image.
+
+For voice, the source store folder contains A S R Store, T T S Store, and Voice Mode Store. They coordinate speech-related features and additional resources. They are useful later, but are not required to understand ordinary text inference.
+
+Pause here. Keep the two inference entrances separate: the main React Native chat path and the native App Intents path. Our earlier device launch did not verify Shortcuts behavior.

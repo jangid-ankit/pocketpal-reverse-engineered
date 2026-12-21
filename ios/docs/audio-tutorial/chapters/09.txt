@@ -1,0 +1,17 @@
+Chapter nine. Follow the Send action.
+
+Open source, screens, Chat Screen, Chat Screen dot T S X.
+
+Find use chat session. It returns handle send press and handle stop press. Farther down, these handlers are passed into the chat view. This is the connection between a user action and the chat workflow.
+
+Follow the hook into source, hooks, use Chat Session dot T S.
+
+Start at handle send press. Before sending, it acquires a generation lease. We will examine that next.
+
+Then find send under lease. It captures the current conversation messages, saves the new user message, and resolves system messages from the selected Pal or model.
+
+A Pal is a reusable assistant configuration. It can contribute a system prompt, model choice, settings, and available talents. Selecting a Pal does not itself retrain the model.
+
+Find prepare completion. It converts application messages into the request format and combines history, system messages, the new input, and completion settings. It also handles cases such as image inputs and whether prior reasoning should be included.
+
+Pause here. Identify where the user message becomes a model request. This is a good starting point when debugging missing history or an unexpected system prompt.

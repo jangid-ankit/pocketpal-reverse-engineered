@@ -1,0 +1,15 @@
+Chapter six. Separate model records from model files.
+
+Open source, store, Model Store dot T S. This is a large file. We will visit specific functions rather than read it from top to bottom.
+
+First, search for add local model. This is the entry point called after the import. It adds the local model to the app's model-management state.
+
+Next, find get model full path. It resolves where the model file is located. Local imports and downloaded models can have different path rules. The path must eventually point to bytes that native code can read.
+
+Now find make persistable. Notice the selected properties saved through AsyncStorage: model records, context settings, and information used to restore the user's model selection. A live native context is not one of those saved objects.
+
+For the download path, open source, services, downloads, Download Manager dot T S. Search for download file. The request connects a source URL to a destination path and reports progress through callbacks.
+
+A download needs a network connection. Later generation from the completed local file does not inherently need that connection.
+
+Pause here. Distinguish the model record, its file path, and the model file itself. All three must agree, but they are not interchangeable.

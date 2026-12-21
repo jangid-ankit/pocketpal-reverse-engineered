@@ -1,0 +1,19 @@
+Chapter seventeen. Connect the code to the iOS build.
+
+Open iOS, Podfile.
+
+Find the setting named R N llama build from source. Then find Build llama dot R N Metal kernels. This checkout compiles native inference code from source and has build steps that package Metal libraries with the application.
+
+Open scripts, build iOS metallib dot S H to see the helper behind those GPU resources. Read it; there is no need to execute it manually for this walkthrough.
+
+On a fresh checkout, the setup order is JavaScript dependencies, Ruby tools, CocoaPods, then the Xcode workspace. Package dot JSON and the Gemfile specify the tool versions. Keep the lockfiles and local configuration. In particular, the Xcode environment file must point to the intended Node executable. Open the workspace, rather than only the project, so the Pods are included. These setup actions are not required during this read-along on your already working installation.
+
+Now return to Xcode and inspect the PocketPal Standalone scheme. In its Run action, the configuration is Release. The original PocketPal scheme still supports the existing Debug workflow.
+
+Two pipelines meet here. Metro bundles JavaScript, and Hermes compiles the Release bundle to bytecode. Xcode compiles and links native code, and the Metal build steps supply GPU libraries. Signing packages the result for the device.
+
+Remember the earlier failure. The large phonemize dictionary failed under the Hermes Debug optimization setting, minus O g. The same bundle compiled under Release's minus O. The standalone scheme uses that working Release path without disabling Hermes.
+
+Open iOS, Build Notes dot M D for the exact reproduction commands and evidence. The app's embedded JavaScript and a downloaded GGUF remain separate assets. Bundling the first does not bundle the second.
+
+Pause here. Explain why Release can launch without Metro, and why it still needs a model before local chat works.
